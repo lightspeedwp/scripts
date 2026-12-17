@@ -1,3 +1,19 @@
+## [Unreleased]
+
+### Changed
+
+- Refresh npm dev dependencies, raise `engines.node` to >=26.13.0 and run CI on Node 26 ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
+- Treat the package as CommonJS again (`eslint.config.mjs` is the only ESM file) ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
+- Update GitHub Actions to `checkout@v7`, `setup-node@v7` and `github-script@v9`; pin third-party actions to SHAs ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
+
+### Removed
+
+- Seven dead or duplicate workflows (`ai-pr-reviewer`, `spectral-lint`, `test-all`, `test-all-enhanced`, `run-shell-tests`, `all-contributors-update`, `shellcheck`) and their documentation pages ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
+
+### Fixed
+
+- Agent tooling, jest config loading, shellcheck SC2337 warnings and the recursive `run-all-tests.sh` meta-test ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
+
 ### Changelog
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
