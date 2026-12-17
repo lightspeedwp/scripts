@@ -11,6 +11,12 @@ permissions:
 
 jobs:
     validate-changelog:
+        if: >
+            !startsWith(github.head_ref, 'dependabot/') &&
+            !startsWith(github.head_ref, 'renovate/') &&
+            !startsWith(github.head_ref, 'release/') &&
+            !startsWith(github.head_ref, 'chore/release') &&
+            !startsWith(github.head_ref, 'docs/')
         runs-on: ubuntu-latest
 
         steps:
@@ -21,12 +27,6 @@ jobs:
 
             - name: Check for changelog entry
               run: |
-                  # Skip changelog validation for release, documentation and bot PRs
-                  if [[ "${{ github.head_ref }}" =~ ^(release/|chore/release|docs/|dependabot/|renovate/) ]]; then
-                    echo "Skipping changelog validation for release/docs/dependency-bot PR"
-                    exit 0
-                  fi
-
                   # Check if CHANGELOG.md has been modified
                   if git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -q "CHANGELOG.md"; then
                     echo "✅ Changelog has been updated"

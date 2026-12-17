@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### CI
+
+- Skip the whole changelog job for dependency-bot, release and docs branches ([`add1073`](https://github.com/lightspeedwp/scripts/commit/add1073))
+
 ### Changelog
 
 All notable changes to this project will be documented in this file. Dates are displayed in UTC.
