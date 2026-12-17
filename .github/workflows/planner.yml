@@ -16,7 +16,7 @@ jobs:
                   node-version: '26'
                   cache: 'npm'
             - name: Install dependencies
-              run: npm ci --omit=dev
+              run: npm ci --omit=dev --ignore-scripts
             - name: Planner
               run: node .github/agents/planner.agent.js
               env:
