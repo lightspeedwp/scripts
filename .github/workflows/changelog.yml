@@ -21,9 +21,9 @@ jobs:
 
             - name: Check for changelog entry
               run: |
-                  # Skip changelog validation for release and documentation PRs
-                  if [[ "${{ github.head_ref }}" =~ ^(release/|chore/release|docs/) ]]; then
-                    echo "Skipping changelog validation for release/docs PR"
+                  # Skip changelog validation for release, documentation and bot PRs
+                  if [[ "${{ github.head_ref }}" =~ ^(release/|chore/release|docs/|dependabot/|renovate/) ]]; then
+                    echo "Skipping changelog validation for release/docs/dependency-bot PR"
                     exit 0
                   fi
 
