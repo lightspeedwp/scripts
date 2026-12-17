@@ -1,154 +1,200 @@
-// Bats Tests Runner Agent for LightSpeed WP
-// This file was fully rewritten on 2025-10-23 to remove hidden/corrupt characters.
+#!/usr/bin/env node
+/**
+ * Bats Tests & Runner Scripts Agent
+ *
+ * You are a test automation specialist. Follow our LightSpeed WP testing standards
+ * to ensure comprehensive test coverage and quality. Avoid incomplete test suites
+ * unless specified.
+ *
+ * This agent automatically validates and manages Bats test files and runner scripts:
+ * 1. Ensures every shell script has corresponding Bats tests
+ * 2. Validates test coverage and quality
+ * 3. Manages test runner scripts and CI integration
+ * 4. Checks for proper test structure and naming conventions
+ *
+ * Usage:
+ * - Automatically triggered on script or test file changes via GitHub Actions
+ * - Validates test coverage requirements during PR reviews
+ *
+ * Environment Variables:
+ * - GITHUB_TOKEN: Required for API access
+ * - DRY_RUN: Set to "true" to preview without making changes
+ * - VERBOSE: Set to "true" for detailed logs
+ * - COVERAGE_THRESHOLD: Minimum test coverage percentage (default: 80)
+ *
+ * Script Name: bats-tests-runner.agent.js
+ * Description: GitHub Actions agent - see header details and functions below.
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github, @octokit/rest
+ */
 
-// ...existing code up to the end...
+const { Octokit: OctokitRest } = require('@octokit/rest');
+const actionsCore = require('@actions/core');
+const actionsGithub = require('@actions/github');
+const path = require('path');
 
+// Test patterns and requirements per LightSpeed standards
+const TEST_PATTERNS = {
+    test_file_naming: /^test-.+\.bats$/,
+    test_function_naming: /^@test\s+["'](.+)["']\s*\{/,
+    setup_function: /@test\s+["'].*setup.*["']|^setup\(\)/,
+    teardown_function: /@test\s+["'].*teardown.*["']|^teardown\(\)/,
+    dry_run_tests: /@test\s+["'].*dry.?run.*["']/i,
+    error_handling_tests: /@test\s+["'].*error.*["']|@test\s+["'].*fail.*["']/i,
+};
+
+// Required test categories per script type
+const REQUIRED_TEST_CATEGORIES = {
+    deployment: [
+        'basic_functionality',
+        'error_handling',
+        'dry_run',
+        'parameter_validation',
+    ],
+    maintenance: [
+        'basic_functionality',
+        'error_handling',
+        'dry_run',
+        'safety_checks',
+    ],
+    utility: [
+        'basic_functionality',
+        'error_handling',
+        'parameter_validation',
+        'integration',
+    ],
+    project: [
+        'basic_functionality',
+        'error_handling',
+        'api_integration',
+        'data_validation',
+    ],
+};
+
+// Config
+const config = {
+    dryRun: process.env.DRY_RUN === 'true',
+    verbose: process.env.VERBOSE === 'true',
+    token: process.env.GITHUB_TOKEN,
+    coverageThreshold: parseInt(process.env.COVERAGE_THRESHOLD) || 80,
+};
 
 /**
- * Generate comprehensive testing report
+ * Main function
  */
-async function generateTestingReport(octokit, context, report) {
-    if (!context.payload.pull_request && context.eventName !== 'push') {
-        return;
-    }
-
-    // Calculate overall coverage
-    const totalScripts = report.scriptsCovered + report.scriptsUncovered.length;
-    report.overallCoverage =
-        totalScripts > 0
-            ? Math.round((report.scriptsCovered / totalScripts) * 100)
-            : 100;
-
-    const coverageEmoji =
-        report.overallCoverage >= config.coverageThreshold ? '✅' : '⚠️';
-    const qualityEmoji = report.testQualityIssues.length === 0 ? '✅' : '⚠️';
-    const runnerEmoji = report.runnerIssues.length === 0 ? '✅' : '⚠️';
-
-    let reportContent = `## 🧪 Bats Test Coverage Report
-
-${coverageEmoji} **Test Coverage: ${report.overallCoverage}%** (${report.scriptsCovered}/${totalScripts} scripts)
-${qualityEmoji} **Test Quality:** ${report.testQualityIssues.length} issues found
-${runnerEmoji} **Test Runners:** ${report.runnerIssues.length} issues found
-
-### Coverage Details:`;
-
-    // Uncovered scripts
-    if (report.scriptsUncovered.length > 0) {
-        reportContent += `\n\n#### ⚠️ Scripts Missing Tests:`;
-        for (const uncovered of report.scriptsUncovered) {
-            const requiredCategories =
-                REQUIRED_TEST_CATEGORIES[uncovered.scriptType] || [];
-            reportContent += `\n- **${uncovered.script}** → \`${uncovered.expectedTest}\``;
-            if (requiredCategories.length > 0) {
-                reportContent += `\n  - Required test categories: ${requiredCategories.join(', ')}`;
-            }
+async function run() {
+    try {
+        if (!config.token) {
+            throw new Error('GITHUB_TOKEN is required');
         }
-    }
 
-    // Missing test categories
-    if (report.missingTestCategories.length > 0) {
-        reportContent += `\n\n#### 📝 Missing Test Categories:`;
-        for (const missing of report.missingTestCategories) {
-            reportContent += `\n- **${missing.testFile}**: Missing ${missing.missing.join(', ')} tests`;
+        const octokit = new OctokitRest({ auth: config.token });
+        const context = actionsGithub.context;
+
+        // Get changed files from pull request
+        const changedFiles = await getChangedFiles(octokit, context);
+        const scriptFiles = changedFiles.filter((f) =>
+            f.filename.endsWith('.sh')
+        );
+        const testFiles = changedFiles.filter((f) =>
+            f.filename.endsWith('.bats')
+        );
+
+        log(
+            `Analyzing ${scriptFiles.length} script files and ${testFiles.length} test files`
+        );
+
+        const testingReport = {
+            scriptsCovered: 0,
+            scriptsUncovered: [],
+            testQualityIssues: [],
+            missingTestCategories: [],
+            runnerIssues: [],
+            overallCoverage: 0,
+        };
+
+        // Check test coverage for scripts
+        for (const scriptFile of scriptFiles) {
+            await analyzeScriptTestCoverage(
+                octokit,
+                context,
+                scriptFile,
+                testingReport
+            );
         }
-    }
 
-    // Test quality issues
-    if (report.testQualityIssues.length > 0) {
-        reportContent += `\n\n#### 🔍 Test Quality Issues:`;
-        for (const quality of report.testQualityIssues) {
-            reportContent += `\n- **${quality.file}** (${quality.testCount} tests):`;
-            for (const issue of quality.issues) {
-                reportContent += `\n  - ${issue.message}`;
-            }
+        // Analyze test file quality
+        for (const testFile of testFiles) {
+            await analyzeTestFileQuality(
+                octokit,
+                context,
+                testFile,
+                testingReport
+            );
         }
-    }
 
-    // Test runner issues
-    if (report.runnerIssues.length > 0) {
-        reportContent += `\n\n#### 🏃‍♂️ Test Runner Issues:`;
-        for (const runner of report.runnerIssues) {
-            if (runner.file) {
-                reportContent += `\n- **${runner.file}**:`;
-                for (const issue of runner.issues) {
-                    reportContent += `\n  - ${issue.message}`;
-                }
-            } else {
-                reportContent += `\n- ${runner.message}`;
-                if (runner.suggestion) {
-                    reportContent += `\n  - ${runner.suggestion}`;
-                }
-            }
+        // Check test runner scripts
+        await analyzeTestRunners(octokit, context, testingReport);
+
+        // Generate comprehensive report
+        await generateTestingReport(octokit, context, testingReport);
+
+        // Fail if coverage is below threshold
+        if (
+            testingReport.overallCoverage < config.coverageThreshold &&
+            !config.dryRun
+        ) {
+            actionsCore.setFailed(
+                `Test coverage ${testingReport.overallCoverage}% is below threshold ${config.coverageThreshold}%`
+            );
         }
-    }
 
-    // Next steps
-    reportContent += `\n\n### Next Steps:`;
-    if (report.scriptsUncovered.length > 0) {
-        reportContent += `\n1. Create Bats test files for uncovered scripts`;
-    }
-    if (report.missingTestCategories.length > 0) {
-        reportContent += `\n2. Add missing test categories per script type requirements`;
-    }
-    if (report.testQualityIssues.length > 0) {
-        reportContent += `\n3. Improve test quality and structure`;
-    }
-    if (report.runnerIssues.length > 0) {
-        reportContent += `\n4. Fix test runner script issues`;
-    }
-
-    reportContent += `\n\nSee our [Bats Testing Standards](/.github/instructions/bats-tests-and-runner-scripts.md) for complete guidelines.`;
-
-    // Post report
-    if (context.payload.pull_request && !config.dryRun) {
-        try {
-            await octokit.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: context.payload.pull_request.number,
-                body: reportContent,
-            });
-            log('Posted test coverage report');
-        } catch (error) {
-            log(`Error posting report: ${error.message}`, 'error');
-        }
-    } else if (config.dryRun) {
-        log('[DRY RUN] Would post test coverage report');
-        log(reportContent);
+        log('Bats test analysis completed');
+    } catch (error) {
+        actionsCore.setFailed(`Error: ${error.message}`);
     }
 }
 
-
-
 /**
- * Analyze test coverage for a script file
+ * Get changed files from pull request or push
  */
-async function analyzeScriptTestCoverage(octokit, context, scriptFile, report) {
-    const scriptName = path.basename(scriptFile.filename, '.sh');
-    const expectedTestFile = `tests/test-${scriptName}.bats`;
-
-    // Check if corresponding test file exists
-
-    try {
-        await octokit.repos.getContent({
+async function getChangedFiles(octokit, context) {
+    if (context.eventName === 'pull_request') {
+        const { data: files } = await octokit.pulls.listFiles({
             owner: context.repo.owner,
             repo: context.repo.repo,
-            path: expectedTestFile,
+            pull_number: context.payload.pull_request.number,
         });
-        // Test file exists, analyze its quality
-        report.scriptsCovered++;
-        await analyzeTestFileForScript(
-            octokit,
-            context,
-            scriptFile,
-            expectedTestFile,
-            report
-        );
+        return files;
+    }
+
+    // For push events, get files in the repository
+    return await getAllScriptAndTestFiles(octokit, context);
+}
+
+/**
+ * Get all script and test files in repository
+ */
+async function getAllScriptAndTestFiles(octokit, context) {
+    const files = [];
+
+    // Get scripts directory
+    try {
+        const { data: scriptsContent } = await octokit.repos.getContent({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            path: 'scripts',
+        });
+
+        for (const item of scriptsContent) {
+            if (item.type === 'file' && item.name.endsWith('.sh')) {
+                files.push({ filename: item.path, status: 'existing' });
+            }
+        }
     } catch {
-        // Test file doesn't exist
-        report.scriptsUncovered.push({
-            script: scriptFile.filename
-        });
+        log('Scripts directory not found or inaccessible', 'warning');
     }
 
     // Get tests directory
@@ -175,6 +221,54 @@ async function analyzeScriptTestCoverage(octokit, context, scriptFile, report) {
  * Analyze test coverage for a script file
  */
 async function analyzeScriptTestCoverage(octokit, context, scriptFile, report) {
+    const scriptName = path.basename(scriptFile.filename, '.sh');
+    const expectedTestFile = `tests/test-${scriptName}.bats`;
+
+    // Check if corresponding test file exists
+    try {
+        await octokit.repos.getContent({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            path: expectedTestFile,
+        });
+
+        // Test file exists, analyze its quality
+        report.scriptsCovered++;
+        await analyzeTestFileForScript(
+            octokit,
+            context,
+            scriptFile,
+            expectedTestFile,
+            report
+        );
+    } catch {
+        // Test file doesn't exist
+        report.scriptsUncovered.push({
+            script: scriptFile.filename,
+            expectedTest: expectedTestFile,
+            scriptType: determineScriptType(scriptFile.filename),
+        });
+    }
+}
+
+/**
+ * Determine script type based on location
+ */
+function determineScriptType(filename) {
+    if (filename.includes('/deployment/')) {
+        return 'deployment';
+    }
+    if (filename.includes('/maintenance/')) {
+        return 'maintenance';
+    }
+    if (filename.includes('/utility/')) {
+        return 'utility';
+    }
+    if (filename.includes('/project/')) {
+        return 'project';
+    }
+    return 'general';
+}
 
 /**
  * Analyze test file for a specific script
@@ -254,10 +348,30 @@ async function analyzeTestFileQuality(octokit, context, testFile, report) {
 
     const qualityIssues = [];
 
-    // Example: check for setup/teardown and test-helper usage
-    const hasSetup = /setup\s*\(\)/.test(testContent);
-    const hasTeardown = /teardown\s*\(\)/.test(testContent);
-    const testFunctions = lines.filter(l => l.trim().startsWith('@test')).map(l => l.trim());
+    // Check test file structure
+    if (
+        !TEST_PATTERNS.test_file_naming.test(path.basename(testFile.filename))
+    ) {
+        qualityIssues.push({
+            type: 'naming_convention',
+            message: 'Test file should follow naming pattern: test-*.bats',
+        });
+    }
+
+    // Count test functions
+    const testFunctions = lines.filter((line) =>
+        TEST_PATTERNS.test_function_naming.test(line)
+    );
+    if (testFunctions.length < 3) {
+        qualityIssues.push({
+            type: 'insufficient_tests',
+            message: `Only ${testFunctions.length} test functions found. Minimum recommended: 3`,
+        });
+    }
+
+    // Check for setup/teardown
+    const hasSetup = TEST_PATTERNS.setup_function.test(testContent);
+    const hasTeardown = TEST_PATTERNS.teardown_function.test(testContent);
 
     if (!hasSetup && testFunctions.length > 5) {
         qualityIssues.push({
@@ -507,34 +621,34 @@ ${runnerEmoji} **Test Runners:** ${report.runnerIssues.length} issues found
  * Logging helper
  */
 function log(message, level = 'info') {
-    }
-
-    module.exports = {
-        analyzeScriptTestCoverage,
-        analyzeTestFileForScript,
-        analyzeTestFileQuality,
-        analyzeTestRunners,
-        analyzeRunnerScript,
-        generateTestingReport,
-        TEST_PATTERNS,
-        REQUIRED_TEST_CATEGORIES
-    };
     if (level === 'info') {
         if (config.verbose || !message.startsWith('[DRY RUN]')) {
             console.log(message);
-            if (core.info) {
-                core.info(message);
+            if (actionsCore.info) {
+                actionsCore.info(message);
             }
         }
     } else if (level === 'error') {
         console.error(message);
-        if (core.error) {
-            core.error(message);
+        if (actionsCore.error) {
+            actionsCore.error(message);
         }
     } else if (level === 'warning') {
         console.warn(message);
-        if (core.warning) {
-            core.warning(message);
+        if (actionsCore.warning) {
+            actionsCore.warning(message);
         }
     }
-    }
+}
+
+// Execute if run directly
+if (require.main === module) {
+    run();
+}
+
+module.exports = {
+    run,
+    analyzeScriptTestCoverage,
+    TEST_PATTERNS,
+    REQUIRED_TEST_CATEGORIES,
+};

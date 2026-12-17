@@ -101,7 +101,7 @@ function sync_repository_labels() {
     name=$(jq -r '.name' <<<"$lbl")
     color=$(jq -r '.color' <<<"$lbl")
     desc=$(jq -r '.description // ""' <<<"$lbl")
-    if printf '%s\n' "${EXISTING[@]}" | grep -Fxq "$name"; then
+    if grep -Fxq "$name" < <(printf '%s\n' "${EXISTING[@]}"); then
       if [[ "$DRY_RUN" == "true" ]]; then
         echo "  would update: $name"
       else

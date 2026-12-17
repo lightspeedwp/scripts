@@ -10,16 +10,15 @@ on:
 permissions:
     contents: read
     issues: write
-    pull-requests: write
-    administration: write
 
 jobs:
     sync:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v5
+            - uses: actions/checkout@v7
             - name: Sync labels (micnncim/action-label-syncer)
-              uses: micnncim/action-label-syncer@v1
+              # v1.3.0
+              uses: micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c
               with:
                   manifest: .github/labels.yml
               env:

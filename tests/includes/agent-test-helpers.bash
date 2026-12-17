@@ -277,9 +277,9 @@ assert_agent_follows_standards() {
         echo "Ensure proper safety checks and confirmation prompts are in place"
     fi
     
-    # Check for proper error handling
+    # Check for proper error handling (try/catch may span multiple lines)
     if [[ "$agent_filename" == *.js ]]; then
-        if ! grep -qE "(try.*catch|\.catch\()" "$agent_path"; then
+        if ! grep -qE "\.catch\(" "$agent_path" && ! { grep -qE "try\s*\{" "$agent_path" && grep -qE "catch\s*[({]" "$agent_path"; }; then
             echo "JavaScript agent should include error handling: $agent_filename"
             return 1
         fi

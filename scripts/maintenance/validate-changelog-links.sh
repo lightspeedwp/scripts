@@ -147,7 +147,7 @@ function validate_links() {
         # Only check lines that look like changelog entries
         if [[ "$line" =~ ^- ]]; then
             # Look for PR (#123), Issue (#123), or Commit ([`abcdef1`](...))
-            if ! echo "$line" | grep -Eq '(#[0-9]+|\[PR #[0-9]+\]|\[.*\]\(https://github.com/.*/pull/[0-9]+\)|\[.*\]\(https://github.com/.*/issues/[0-9]+\)|\[.*\]\(https://github.com/.*/commit/[a-f0-9]{7,}\))'; then
+            if ! grep -Eq '(#[0-9]+|\[PR #[0-9]+\]|\[.*\]\(https://github.com/.*/pull/[0-9]+\)|\[.*\]\(https://github.com/.*/issues/[0-9]+\)|\[.*\]\(https://github.com/.*/commit/[a-f0-9]{7,}\))' <<< "$line"; then
                 log_error "Missing PR/Issue/Commit link: $line"
                 missing=1
             fi

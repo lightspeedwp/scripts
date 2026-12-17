@@ -61,6 +61,7 @@ Format:
 `[Type] Area/Component: Brief summary (Closes #issue)`
 
 Examples:
+
 - `[Feature] Block Patterns: Add new testimonial pattern (Closes #201)`
 - `[Bugfix] Theme JSON: Fix color palette regression (Closes #198)`
 - `[Docs] README: Add setup instructions`

@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * Agent: status-one-hot.enforcer.js
- * Location: .github/agents/status-one-hot.enforcer.js
+ * Agent: status-one-hot.agent.js
+ * Location: .github/agents/status-one-hot.agent.js
  * Description:
  *   - Enforces exactly one status label per issue/PR and applies default priority/status labels.
  *   - Main functions: run(), enforceOneHotStatus(), applyDefaultStatus(), applyDefaultPriority().
@@ -14,6 +14,13 @@
  * Contribution:
  *   - Update docblock when logic or helpers expand
  *   - Add new helpers to tests/utility/test-helpers.js as needed
+ * Script Name: status-one-hot.agent.js
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github
+ * Usage: node .github/agents/status-one-hot.agent.js
+ * Environment Variables: GITHUB_TOKEN (required); DRY_RUN (optional, set to true for a dry run)
  * ============================================================================
  */
 
@@ -31,10 +38,12 @@ const actionsGithub = require('@actions/github');
  * @param {Object} context - GitHub Actions context object.
  * @returns {Promise<void>}
  */
-// ...existing code...
+const config = { dryRun: process.env.DRY_RUN === 'true' };
+
 async function run(context = actionsGithub.context) {
     try {
-        const token = process.env.GITHUB_TOKEN || core.getInput('github-token');
+        const token =
+            process.env.GITHUB_TOKEN || actionsCore.getInput('github-token');
         if (!token) {
             throw new Error('GITHUB_TOKEN is required');
         }
@@ -45,12 +54,19 @@ async function run(context = actionsGithub.context) {
 
         const item = context.payload.issue || context.payload.pull_request;
         if (!item) {
-            core.info('No issue or PR in context; exiting.');
+            actionsCore.info('No issue or PR in context; exiting.');
             return;
         }
         const issueOrPrNumber = item.number;
         const currentLabels = (item.labels || []).map((l) => l.name || l);
         const isPR = !!context.payload.pull_request;
+
+        if (config.dryRun) {
+            actionsCore.info(
+                `[DRY RUN] Would enforce one-hot status for #${issueOrPrNumber}`
+            );
+            return;
+        }
 
         // Enforce one-hot status, apply default status/priority as needed
         await enforceOneHotStatus(

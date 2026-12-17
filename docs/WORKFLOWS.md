@@ -183,7 +183,7 @@ Maps issues/PRs to projects and syncs status/priority/type fields from labels.
 - **Org Label Sync** (`org-label-sync.yml`):  
   Sync `.github/labels.yml` to all repos on schedule or dispatch.
 - **Linting/CI**:  
-  Add/expand `lint.yml`, `markdownlint.yml`, `eslint.yml`, `shellcheck.yml` for comprehensive validation.
+  Add/expand `lint.yml`, `markdownlint.yml`, `eslint.yml` for comprehensive validation.
 - **Comprehensive Project Syncs**:  
   Refactor periodic sync agents (`project-sync-*.yml`) into multi-purpose workflows.
 

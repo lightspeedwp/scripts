@@ -1,8 +1,6 @@
 /**
  * ============================================================================
-
-const actionsCore = require('@actions/core');
-const actionsGithub = require('@actions/github');
+ * Script Name: issue-type.agent.js
  * Description:
  *   - Analyzes issues and PRs and assigns appropriate issue type labels.
  *   - Main functions: run(), canonical type lookup, alias heuristics, type label application, report generation.
@@ -15,6 +13,13 @@ const actionsGithub = require('@actions/github');
  * Contribution:
  *   - Update docblock with new functions or helpers
  *   - Add new helpers to tests/utility/test-helpers.js as needed
+ * Script Name: issue-type.agent.js
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github
+ * Usage: node .github/agents/issue-type.agent.js
+ * Environment Variables: GITHUB_TOKEN (required); DRY_RUN (optional, set to true for a dry run)
  * ============================================================================
  */
 

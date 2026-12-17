@@ -36,10 +36,11 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Setup PHP
-              uses: shivammathur/setup-php@v2
+              # 2.41.0
+              uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a
               with:
                   php-version: ${{ inputs.php-version }}
                   extensions: mbstring, xml, ctype, json, tokenizer, openssl, pdo, mysql
@@ -48,9 +49,9 @@ jobs:
               run: composer install --no-dev --optimize-autoloader
 
             - name: Setup Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v7
               with:
-                  node-version: '18'
+                  node-version: '26'
                   cache: 'npm'
 
             - name: Install and build assets

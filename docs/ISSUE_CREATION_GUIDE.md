@@ -69,6 +69,7 @@ Format:
 `[Phase X.Y] Area/Component: Brief description`
 
 Examples:
+
 - `[Phase 6] GC: Implement reference counting for ObjectRef`
 - `[Phase 5.5] CI: Set up branch protection rules`
 - `[Docs] README: Add benchmark examples`

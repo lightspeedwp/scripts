@@ -47,7 +47,7 @@ Additional agent-related logic is managed via:
 ### issue-type-agent
 
 - **Purpose:** Automatically analyzes GitHub issues and assigns appropriate issue types in GitHub Projects
-- **Location:** `.github/agents/issue-type-agent.js`
+- **Location:** `.github/agents/issue-type.agent.js`
 - **Integration:** GitHub Actions (`.github/workflows/auto-issue-type.yml`)
 - **Usage:** Automatically runs when issues are opened or reopened
 - **Standards:** Aligned with [ISSUE_TYPES.md](https://github.com/lightspeedwp/.github/blob/develop/.github/ISSUE_TYPES.md) and project templates. The org wide default [issue-types.yml](https://github.com/lightspeedwp/.github/blob/develop/.github/issue-types.yml)
@@ -85,7 +85,7 @@ Additional agent-related logic is managed via:
 ### script-header-docs-agent
 
 - **Purpose:** You are a documentation specialist. Follow our LightSpeed WP script documentation standards to ensure comprehensive script headers and inline documentation. Avoid abbreviated or incomplete documentation unless specified.
-- **Location:** `.github/agents/script-header-docs-agent.js`
+- **Location:** `.github/agents/script-header-docs.agent.js`
 - **Integration:** GitHub Actions on script file changes, manual documentation reviews
 - **Usage:** Automatically triggered on shell script changes via pull requests
 - **Standards:** Aligned with LightSpeed WP shell script documentation standards and header requirements
@@ -104,7 +104,7 @@ Additional agent-related logic is managed via:
 ### bats-tests-runner-agent
 
 - **Purpose:** You are a test automation specialist. Follow our LightSpeed WP testing standards to ensure comprehensive test coverage and quality. Avoid incomplete test suites unless specified.
-- **Location:** `.github/agents/bats-tests-runner-agent.js`
+- **Location:** `.github/agents/bats-tests-runner.agent.js`
 - **Integration:** GitHub Actions on script or test file changes, CI/CD test validation
 - **Usage:** Automatically triggered on script or test file changes during PR reviews
 - **Standards:** Aligned with LightSpeed WP Bats testing requirements and coverage thresholds
@@ -123,7 +123,7 @@ Additional agent-related logic is managed via:
 ### release-agent
 
 - **Purpose:** You are a release management specialist. Follow our LightSpeed WP release processes to automate version management and changelog generation. Avoid manual release steps unless specified.
-- **Location:** `.github/agents/release-agent.js`
+- **Location:** `.github/agents/release.agent.js`
 - **Integration:** GitHub Actions on release branch creation, tag events, and release workflows
 - **Usage:** Automatically triggered on release branch creation, tag creation, and release publication
 - **Standards:** Aligned with LightSpeed WP semantic versioning and changelog standards
@@ -142,7 +142,7 @@ Additional agent-related logic is managed via:
 ### linting-workflow-agent
 
 - **Purpose:** You are a code quality specialist. Follow our LightSpeed WP linting standards to ensure consistent code quality across all files. Avoid bypassing lint rules unless specified.
-- **Location:** `.github/agents/linting-workflow-agent.js`
+- **Location:** `.github/agents/linting-workflow.agent.js`
 - **Integration:** GitHub Actions on code changes, CI/CD quality gates
 - **Usage:** Automatically triggered on code changes via pull requests and repository validation
 - **Standards:** Aligned with LightSpeed WP multi-language linting standards (ShellCheck, markdownlint, ESLint, Prettier, yamllint)
@@ -175,6 +175,42 @@ Additional agent-related logic is managed via:
     - Repository labels conform to organizational naming conventions
     - Label application is consistent and automated across content and file patterns
     - Provides comprehensive labeling reports with suggestions for improvement
+
+### planner-agent
+
+- **Purpose:** Posts a PR task checklist and exit criteria for every pull request.
+- **Location:** `.github/agents/planner.agent.js`
+- **Integration:** GitHub Actions (`.github/workflows/planner.yml`)
+- **Usage:** Automatically runs when a pull request is opened, edited or synchronized.
+- **Functionality:**
+    - Analyzes PR context (title, body, changed files)
+    - Generates a task checklist and exit criteria comment
+    - Supports DRY_RUN for testing without posting
+
+### reviewer-agent
+
+- **Purpose:** Posts automated review summaries for PRs, including CI status, changelog presence, and recommendations.
+- **Location:** `.github/agents/reviewer.agent.js`
+- **Integration:** GitHub Actions (`.github/workflows/reviewer.yml`)
+- **Usage:** Automatically runs when a pull request is opened, edited or synchronized.
+- **Functionality:**
+    - Checks CI status for the PR head
+    - Flags missing CHANGELOG entries for code changes
+    - Posts a markdown summary comment (skipped in DRY_RUN)
+
+### example-agent
+
+- **Purpose:** Starter template for new agents; shows the header, dry-run and token conventions.
+- **Location:** `.github/agents/example.agent.js`
+- **Integration:** None - copy it to create a new agent.
+- **Usage:** `node .github/agents/example.agent.js` (set `DRY_RUN=true` for a dry run).
+
+### status-one-hot-agent
+
+- **Purpose:** Enforces exactly one status label per issue/PR and applies default status/priority labels.
+- **Location:** `.github/agents/status-one-hot.agent.js`
+- **Integration:** Run from issue/PR workflows; supports DRY_RUN.
+- **Usage:** `node .github/agents/status-one-hot.agent.js` with `GITHUB_TOKEN` set.
 
 ---
 

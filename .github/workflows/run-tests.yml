@@ -1,4 +1,4 @@
-name: Run Tests
+name: Reusable Test Runner
 
 on:
     workflow_call:
@@ -30,23 +30,27 @@ jobs:
 
         steps:
             - name: Checkout code
-              uses: actions/checkout@v5
+              uses: actions/checkout@v7
 
             - name: Fetch and diff against input branch
+              env:
+                  COMPARE_BRANCH: ${{ inputs.compare-branch }}
               run: |
-                  echo "Fetching branch '${{ inputs.branch }}' from origin..."
-                  if ! git fetch origin ${{ inputs.branch }}; then
-                    echo "Error: Failed to fetch branch '${{ inputs.branch }}' from origin. Please check the branch name and network connectivity."
+                  echo "Fetching branch '$COMPARE_BRANCH' from origin..."
+                  if ! git fetch origin "$COMPARE_BRANCH"; then
+                    echo "Error: Failed to fetch branch '$COMPARE_BRANCH' from origin. Please check the branch name and network connectivity."
                     exit 1
                   fi
-                  if git rev-parse --verify origin/${{ inputs.branch }}; then
-                    git diff origin/${{ inputs.branch }} HEAD
+                  if git rev-parse --verify "origin/$COMPARE_BRANCH"; then
+                    git diff "origin/$COMPARE_BRANCH" HEAD
                   else
-                    echo "Branch '${{ inputs.branch }}' not found. Skipping diff."
+                    echo "Branch '$COMPARE_BRANCH' not found. Skipping diff."
                   fi
 
             - name: Set branch environment variable
-              run: echo "BRANCH=${{ inputs.branch }}" >> $GITHUB_ENV
+              env:
+                  COMPARE_BRANCH: ${{ inputs.compare-branch }}
+              run: echo "BRANCH=$COMPARE_BRANCH" >> "$GITHUB_ENV"
 
             - name: Install Bats
               run: |

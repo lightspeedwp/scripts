@@ -191,8 +191,8 @@ teardown() {
         
         echo "Checking error handling for: $agent_name"
         
-        # Check for error handling patterns
-        if ! grep -qE "(try.*catch|\.catch\(|process\.exit)" "$agent_file"; then
+        # Check for error handling patterns (try/catch may span multiple lines)
+        if ! grep -qE "(\.catch\(|process\.exit)" "$agent_file" && ! { grep -qE "try\s*\{" "$agent_file" && grep -qE "catch\s*[({]" "$agent_file"; }; then
             echo "Agent '$agent_name' should include error handling (try/catch or .catch())"
             return 1
         fi

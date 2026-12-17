@@ -575,7 +575,7 @@ check_required_scopes() {
     # Check for missing scopes
     local missing_scopes=()
     for scope in "${REQUIRED_SCOPES[@]}"; do
-        if ! echo "$current_scopes" | grep -q "^${scope}$"; then
+        if ! grep -q "^${scope}$" <<< "$current_scopes"; then
             missing_scopes+=("$scope")
         fi
     done

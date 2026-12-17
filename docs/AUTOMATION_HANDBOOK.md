@@ -322,7 +322,7 @@ This repository uses a comprehensive suite of GitHub Actions workflows and autom
 
 #### 4. Label Synchronization
 
-**File:** `scripts/sync-org-labels.sh`, `.github/workflows/run-shell-tests.yml`
+**File:** `.github/workflows/org-label-sync.yml`
 **Purpose:** Synchronizes labels across all repositories using a single source-of-truth config. Prevents label drift and enforces governance.
 
 #### 5. Project Meta & Field Sync
@@ -332,30 +332,25 @@ This repository uses a comprehensive suite of GitHub Actions workflows and autom
 
 #### 6. Test Automation (Repo-wide)
 
-**Files:** `.github/workflows/run-tests.yml`, `.github/workflows/test-all.yml`, `scripts/run-tests.sh`, `tests/`
+**Files:** `.github/workflows/test.yml`, `.github/workflows/run-tests.yml`, `scripts/run-all-tests.sh`, `tests/`
 **Purpose:** Runs all Bats tests, Playwright specs, and dry-run scripts on every push and PR. Validates shell script syntax and enforces test coverage for all automation scripts. Ensures reliability and early error detection.
 
 #### 7. Linting & Code Quality
 
-**Files:** `.github/workflows/lint.yml`, `.github/workflows/markdownlint.yml`, `.github/workflows/shellcheck.yml`, `.github/workflows/run-shell-tests.yml`
+**Files:** `.github/workflows/lint.yml`, `.github/workflows/markdownlint.yml`, `.github/workflows/eslint.yml`
 **Purpose:** Runs markdownlint, ShellCheck, ESLint, and Prettier on all code and documentation. Enforces code style, documentation hygiene, and security best practices.
 
-#### 8. AI PR Review Automation
+#### 8. Contributor Recognition Automation
 
-**File:** `.github/workflows/ai-pr-reviewer.yml`
-**Purpose:** Uses CodeRabbit to review all automation scripts, workflows, and documentation for standards compliance, error handling, and governance alignment. Integrates markdownlint and update-readme-and-changelog.sh for documentation checks.
+**File:** `.github/workflows/update-readme-changelog.yml`
+**Purpose:** Refreshes the contributors table and changelog when a PR is merged, using all-contributors-cli and auto-changelog, so contributors stay acknowledged in the documentation.
 
-#### 9. Contributor Recognition Automation
-
-**File:** `.github/workflows/all-contributors-update.yml`
-**Purpose:** Automates contributor recognition and badge updates using all-contributors-cli. Ensures all contributors are acknowledged in documentation and badges.
-
-#### 10. Playwright MCP Server Automation
+#### 9. Playwright MCP Server Automation
 
 **File:** `.github/workflows/playwright-mcp-server.yml`, `scripts/start-mcp-server.sh`, `tests/test-start-mcp-server.bats`
 **Purpose:** Ensures the MCP server is always running in CI and local development. Automates Playwright browser tests for server and UI validation.
 
-#### 11. README & Changelog Automation
+#### 10. README & Changelog Automation
 
 **File:** `.github/workflows/update-readme-changelog.yml`, `scripts/update-readme-and-changelog.sh`, `tests/test-update-readme-and-changelog.bats`
 **Purpose:** Scans for Copilot instructions, agent files, prompts, and chat modes. Generates and inserts markdown tables into README.md and copilot-instructions.md. Ensures documentation is always up to date.
@@ -379,14 +374,11 @@ This repository uses a comprehensive suite of GitHub Actions workflows and autom
 
 ### Quick Reference: Key Workflow Files
 
-- `.github/workflows/test-all.yml` — Runs all Bats, Playwright, and dry-run tests repo-wide
+- `.github/workflows/test.yml` — Bats tests, dry-run scripts and integration checks
 - `.github/workflows/run-tests.yml` — Standardized Bats test pipeline
 - `.github/workflows/lint.yml` — Linting for shell, JS, markdown
 - `.github/workflows/markdownlint.yml` — Markdown documentation linting
-- `.github/workflows/shellcheck.yml` — Shell script linting
 - `.github/workflows/release.yml` — Release and changelog automation
-- `.github/workflows/ai-pr-reviewer.yml` — AI-powered PR review and standards enforcement
-- `.github/workflows/all-contributors-update.yml` — Contributor badge automation
 - `.github/workflows/playwright-mcp-server.yml` — MCP server and Playwright test automation
 - `.github/workflows/update-readme-changelog.yml` — Automated README and changelog updates
 - `scripts/run-tests.sh` — Local test runner for all Bats tests
