@@ -206,8 +206,8 @@ If you need to remove contributor automation from this repository, follow these 
     - Commit and push the updated README and `.all-contributorsrc`.
 
 2. **Disable Contributor Update Workflow**
-    - Delete `.github/workflows/all-contributors-update.yml`.
-    - Commit and push the change to remove the workflow.
+    - The contributors table is refreshed by `.github/workflows/update-readme-changelog.yml` on PR merge.
+    - If contributor automation is no longer wanted, remove the all-contributors step from that workflow and commit the change.
 
 3. **Remove CLI Dependency**
     - Uninstall the CLI tool:

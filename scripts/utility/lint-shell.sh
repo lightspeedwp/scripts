@@ -178,7 +178,7 @@ find_shell_scripts() {
     for dir in "${directories[@]}"; do
         if [[ -d "$dir" ]]; then
             while IFS= read -r -d '' file; do
-                if [[ ! "$file" =~ \.sh$ ]] && [[ -x "$file" ]] && head -1 "$file" 2>/dev/null | grep -q '^#!/.*sh\b'; then
+                if [[ ! "$file" =~ \.sh$ ]] && [[ -x "$file" ]] && grep -q '^#!/.*sh\b' < <(head -1 "$file" 2>/dev/null); then
                     files+=("$file")
                 fi
             done < <(find "$dir" -type f -print0)

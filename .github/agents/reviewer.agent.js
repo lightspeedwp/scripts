@@ -14,11 +14,20 @@
  * Contribution:
  *   - Update docblock with new logic or helper usage
  *   - Add new helpers to tests/utility/test-helpers.js as needed
+ * Script Name: reviewer.agent.js
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github
+ * Usage: node .github/agents/reviewer.agent.js
+ * Environment Variables: GITHUB_TOKEN (required); DRY_RUN (optional, set to true for a dry run)
  * ============================================================================
  */
 
 const actionsCore = require('@actions/core');
 const actionsGithub = require('@actions/github');
+
+const config = { dryRun: process.env.DRY_RUN === 'true' };
 
 /**
  * Main orchestrator for Reviewer Agent.
@@ -87,6 +96,13 @@ async function run(context = actionsGithub.context) {
 ### Recommendations
 ${blockers.length ? blockers.map((b) => `- ${b}`).join('\n') : '- Ready to proceed pending human review'}
 `;
+
+        if (config.dryRun) {
+            actionsCore.info(
+                `[DRY RUN] Would post review summary:\n${summary}`
+            );
+            return;
+        }
 
         await octokit.rest.issues.createComment({
             owner: context.repo.owner,

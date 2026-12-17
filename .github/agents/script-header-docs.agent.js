@@ -20,7 +20,13 @@
  * - GITHUB_TOKEN: Required for API access
  * - DRY_RUN: Set to "true" to preview without making changes
  * - VERBOSE: Set to "true" for detailed logs
- */
+ 
+ * Script Name: script-header-docs.agent.js
+ * Description: GitHub Actions agent - see header details and functions below.
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github*/
 
 // ...existing code...
 const actionsCore = require('@actions/core');

@@ -108,17 +108,17 @@ This document describes how LightSpeed uses GitHub labels to power automation, s
 
 - **Labeler Config:**  
   `.github/labeler.yml` auto-applies labels based on:
-  - Branch prefixes (e.g., `feat/`, `fix/`)
-  - File paths/globs (e.g., `src/blocks/**` → `area:block-editor`)
+    - Branch prefixes (e.g., `feat/`, `fix/`)
+    - File paths/globs (e.g., `src/blocks/**` → `area:block-editor`)
 - **Workflow Enforcement:**  
-  - CI fails if required labels are missing or conflicting.
-  - Status and priority labels drive automation in project boards and release gating.
+    - CI fails if required labels are missing or conflicting.
+    - Status and priority labels drive automation in project boards and release gating.
 - **Project Board Sync:**  
-  - Labels map to project fields for triage, status, priority, and reporting.
+    - Labels map to project fields for triage, status, priority, and reporting.
 - **Changelog & Release:**  
-  - Meta and release labels trigger workflows for changelog entries and semantic version bumps.
+    - Meta and release labels trigger workflows for changelog entries and semantic version bumps.
 - **Bots/Agents:**  
-  - Use labels to assign reviewers, escalate support, route discussions, or automate notifications.
+    - Use labels to assign reviewers, escalate support, route discussions, or automate notifications.
 
 ---
 

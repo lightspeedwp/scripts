@@ -136,7 +136,7 @@ for repo in "${REPOS[@]}"; do
     enc=$(uri "$name")
 
     # Already exists, update it
-    if printf '%s\n' "${EXISTING[@]}" | grep -Fxq "$name"; then
+    if grep -Fxq "$name" < <(printf '%s\n' "${EXISTING[@]}"); then
       if [[ "$DRY_RUN" == "true" ]]; then
         echo "  would update: $name"
       else

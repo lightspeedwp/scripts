@@ -22,7 +22,13 @@
  * - VERBOSE: Set to "true" for detailed logs
  * - AUTO_FIX: Set to "true" to automatically fix linting issues when possible
  * - FAIL_ON_WARNINGS: Set to "true" to fail CI on linting warnings
- */
+ 
+ * Script Name: linting-workflow.agent.js
+ * Description: GitHub Actions agent - see header details and functions below.
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core*/
 
 const actionsCore = require('@actions/core');
 const path = require('path');

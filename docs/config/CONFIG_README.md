@@ -37,13 +37,13 @@ This repository uses multiple configuration files to maintain code quality, enfo
 
 #### `.nvmrc`
 
-- **Purpose**: Specifies Node.js version (20.x) for nvm
+- **Purpose**: Specifies Node.js version (26.x) for nvm
 - **Usage**: Run `nvm use` to switch to correct Node.js version
 - **Integration**: Used by CI/CD and development environments
 
 ### Code Quality & Linting
 
-#### `eslint.config.js`
+#### `eslint.config.mjs`
 
 - **Purpose**: Modern ESLint v9+ configuration using flat config system
 - **Features**:
@@ -187,7 +187,7 @@ Contains GitHub-specific configurations:
 2. **Code**: Follow `.editorconfig` and `.prettierrc.js` formatting
 3. **Commit**: Validated by `commitlint.config.js` via Husky
 4. **Test**: Run via `jest.config.js` and shell script testing
-5. **Lint**: Multiple tools via `eslint.config.js`, `.markdownlint.json`, `.shellcheckrc`
+5. **Lint**: Multiple tools via `eslint.config.mjs`, `.markdownlint.json`, `.shellcheckrc`
 6. **Review**: Automated via `.coderabbit.yml`
 
 ### CI/CD Integration
@@ -227,7 +227,7 @@ All configurations work together in GitHub Actions:
 
 ### Common Issues
 
-1. **ESLint conflicts**: Use only `eslint.config.js` (flat config)
+1. **ESLint conflicts**: Use only `eslint.config.mjs` (flat config)
 2. **Prettier formatting**: Check `.editorconfig` alignment
 3. **Node version**: Use `nvm use` to match `.nvmrc`
 4. **Package issues**: Run `npm ci` for clean install

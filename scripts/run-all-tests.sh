@@ -201,6 +201,7 @@ run_tests() {
             --test)
                 shift
                 test_pattern="*$1*.bats"
+                shift
                 ;;
             --help)
                 show_help
@@ -216,7 +217,8 @@ run_tests() {
     done
 
     local test_files
-    test_files=$(find "$(dirname "$0")/../tests" -name "$test_pattern" -print)
+    # Exclude this runner's own meta-test to avoid infinite recursion.
+    test_files=$(find "$(dirname "$0")/../tests" -name "$test_pattern" ! -name "tests-run-all-tests.bats" -print)
 
     if [[ "$dry_run" == true ]]; then
         log_info "DRY RUN: The following test files would be run:"
@@ -234,15 +236,19 @@ run_tests() {
     while IFS= read -r test_file; do
         if [[ "$verbose" == true ]]; then
             log_info "Running: $test_file"
-            bats "$test_file"
+            if bats "$test_file"; then
+                log_success "PASS: $test_file"
+            else
+                log_error "FAIL: $test_file"
+                summary=1
+            fi
         else
-            bats "$test_file" > /dev/null
-        fi
-        if bats -v "$test_files"; then
-            log_success "PASS: $test_file"
-        else
-            log_error "FAIL: $test_file"
-            summary=1
+            if bats "$test_file" > /dev/null; then
+                log_success "PASS: $test_file"
+            else
+                log_error "FAIL: $test_file"
+                summary=1
+            fi
         fi
     done <<< "$test_files"
 

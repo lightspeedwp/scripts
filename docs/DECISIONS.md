@@ -53,6 +53,7 @@ Each entry should include:
     - **Consequences:** What this changes, who is affected, migration steps if any.
 
 Example:
+
 ```markdown
 - **Decision 6:** Switch CSS linter from stylelint to custom WordPress-tailored stylelint config ([ADR-006](ADR/ADR-006-stylelint.md))
     - **Status:** Accepted
@@ -76,6 +77,12 @@ Example:
     - **Date:** 2025-10-13
     - **Context:** Needed features and performance from PHP 8.2. Dropped support for older versions.
     - **Consequences:** CI updated, composer.json set to >=8.2, migration steps in ADR.
+
+- **Decision 3:** Repository code runs as CommonJS on Node.js 26 LTS (no ADR yet)
+    - **Status:** Accepted
+    - **Date:** 2026-12-17
+    - **Context:** Almost every tracked `.js` file (agents, utilities, jest/commitlint/playwright configs) uses `require`/`module.exports`; `"type": "module"` broke jest config loading and direct `node` execution of agents. `eslint.config.mjs` is the only ESM file. `engines.node` is `>=26.13.0` because semantic-release 26 requires it and markdownlint-cli, all-contributors-cli and concurrently require Node 22+.
+    - **Consequences:** Consumers need Node 26.13+; `@actions/core` 3.x and `@actions/github` 9.x are ESM-only and cannot be adopted until agents are migrated to ESM.
 
 - **Decision 3:** Use Playwright for E2E and accessibility testing ([ADR-003](ADR/ADR-003-playwright-testing.md))
     - **Status:** Accepted

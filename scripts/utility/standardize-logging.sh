@@ -289,7 +289,7 @@ function update_script_file() {
     fi
 
     # Check if file is a shell script
-    if ! head -n1 "${script_file}" | grep -q '#!/bin/bash'; then
+    if ! grep -q '#!/bin/bash' <<< "$(head -n1 "${script_file}")"; then
         log_debug "Skipping non-bash file: ${script_file}"
         return 0
     fi

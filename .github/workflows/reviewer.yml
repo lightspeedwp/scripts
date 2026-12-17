@@ -2,12 +2,22 @@ name: reviewer
 on:
     pull_request:
         types: [opened, edited, synchronize]
+permissions:
+    contents: read
+    pull-requests: write
 jobs:
     reviewer:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
+            - name: Set up Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: '26'
+                  cache: 'npm'
+            - name: Install dependencies
+              run: npm ci --omit=dev
             - name: Reviewer
-              run: node agents/reviewer.agent.js
+              run: node .github/agents/reviewer.agent.js
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

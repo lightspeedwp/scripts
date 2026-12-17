@@ -39,8 +39,6 @@ npm run lint || {
     echo "❌ Linting failed. Please fix the issues before committing."
     exit 1
 }
-npx lint-staged
-
 # Run tests
 echo "🧪 Running tests..."
 if command -v bats >/dev/null 2>&1; then

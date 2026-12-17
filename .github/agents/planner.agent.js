@@ -14,6 +14,13 @@
  * Contribution:
  *   - Update docblock with new coverage or helpers
  *   - Add new helpers to tests/utility/test-helpers.js as needed
+ * Script Name: planner.agent.js
+ * Version: v1.0.0
+ * Author: LightSpeed WP Team
+ * License: GPL v3 or later
+ * Requirements: Node.js, @actions/core, @actions/github
+ * Usage: node .github/agents/planner.agent.js
+ * Environment Variables: GITHUB_TOKEN (required); DRY_RUN (optional, set to true for a dry run)
  * ============================================================================
  */
 
