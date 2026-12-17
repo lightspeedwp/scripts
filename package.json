@@ -97,7 +97,7 @@
         "ci": "npm ci && npm run validate"
     },
     "devDependencies": {
-        "@commitlint/cli": "^20.1.0",
+        "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^20.0.0",
         "@eslint/js": "10.0.1",
         "@octokit/rest": "^22.0.0",
