@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### CI
+
+- Skip the changelog gate for dependency-bot PRs (`dependabot/`, `renovate/` branches) ([`cad6d64`](https://github.com/lightspeedwp/scripts/commit/cad6d64))
+
 ### Changed
 
 - Refresh npm dev dependencies, raise `engines.node` to >=26.13.0 and run CI on Node 26 ([`bc76cff`](https://github.com/lightspeedwp/scripts/commit/bc76cff))
